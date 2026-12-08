@@ -20,10 +20,21 @@ static class Setup
     {
         try
         {
-            if (arguments.Length == 2 && arguments[0] == "/finish-uninstall")
+            if (arguments.Length == 1 && arguments[0] == "/quiet-install")
+            {
+                Install();
+            }
+            else if (arguments.Length == 1 && arguments[0] == "/quiet-uninstall")
+            {
+                if (String.Equals(Assembly.GetExecutingAssembly().Location, SetupPath, StringComparison.OrdinalIgnoreCase))
+                    return 2;
+                Uninstall();
+            }
+            else if (arguments.Length == 2 && arguments[0] == "/finish-uninstall")
             {
                 WaitForInstaller(Int32.Parse(arguments[1]));
                 Uninstall();
+                MessageBox.Show("Garima was removed from this Windows account.", AppName);
             }
             else if (arguments.Length == 1 && arguments[0] == "/uninstall")
             {
@@ -45,7 +56,10 @@ static class Setup
         }
         catch (Exception error)
         {
-            MessageBox.Show(error.Message, "Garima setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (arguments.Length == 1 && arguments[0].StartsWith("/quiet-", StringComparison.Ordinal))
+                Console.Error.WriteLine(error);
+            else
+                MessageBox.Show(error.Message, "Garima setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
     }
@@ -117,7 +131,6 @@ static class Setup
         if (Directory.Exists(InstallDirectory) && Directory.GetFileSystemEntries(InstallDirectory).Length == 0)
             Directory.Delete(InstallDirectory);
         Registry.CurrentUser.DeleteSubKey(UninstallKey, false);
-        MessageBox.Show("Garima was removed from this Windows account.", AppName);
     }
 
     static string Quote(string text)
